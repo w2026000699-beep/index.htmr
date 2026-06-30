@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학교 분실물 알림이 - 스쿨파인더</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- 상단 네비게이션 바 -->
+    <header class="sticky top-0 z-50 bg-indigo-600 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('dashboard')">
+                    <div class="bg-white text-indigo-600 p-2 rounded-lg shadow-inner">
+                        <i class="fa-solid fa-magnifying-glass-list text-xl"></i>
+                    </div>
+                    <span class="font-bold text-xl tracking-tight">스쿨파인더 <span class="text-xs bg-indigo-800 px-2 py-1 rounded ml-1">학교 분실물 알림이</span></span>
+                </div>
+                <nav class="hidden md:flex space-x-1">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="px-4 py-2 rounded-md text-sm font-medium transition duration-150 bg-indigo-700 text-white">
+                        <i class="fa-solid fa-chart-simple mr-1.5"></i> 대시보드
+                    </button>
+                    <button onclick="switchTab('lost-list')" id="nav-lost-list" class="px-4 py-2 rounded-md text-sm font-medium transition duration-150 hover:bg-indigo-500 text-indigo-100">
+                        <i class="fa-solid fa-file-circle-question mr-1.5"></i> 분실물 찾아요
+                    </button>
+                    <button onclick="switchTab('found-list')" id="nav-found-list" class="px-4 py-2 rounded-md text-sm font-medium transition duration-150 hover:bg-indigo-500 text-indigo-100">
+                        <i class="fa-solid fa-hand-holding-hand mr-1.5"></i> 습득물 보관중
+                    </button>
+                    <button onclick="switchTab('register')" id="nav-register" class="px-4 py-2 rounded-md text-sm font-medium transition duration-150 hover:bg-indigo-500 text-indigo-100 bg-emerald-500 hover:bg-emerald-600 text-white ml-2">
+                        <i class="fa-solid fa-plus-circle mr-1.5"></i> 신고/등록하기
+                    </button>
+                </nav>
+                <div class="flex items-center space-x-2">
+                    <button onclick="showNotificationModal()" class="relative p-2 rounded-full hover:bg-indigo-500 transition duration-150 text-white">
+                        <i class="fa-solid fa-bell text-xl"></i>
+                        <span id="notification-badge" class="absolute top-0 right-0 inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-bold leading-none text-white transform translate-x-1/3 -translate-y-1/3 bg-rose-500 rounded-full">3</span>
+                    </button>
+                    <div class="border-l border-indigo-400 h-6 mx-2"></div>
+                    <div class="flex items-center space-x-2">
+                        <span id="user-info" class="text-sm font-medium text-indigo-100 hidden sm:inline-block">2학년 3반 김철수</span>
+                        <div class="w-8 h-8 rounded-full bg-indigo-200 text-indigo-800 flex items-center justify-center font-bold text-sm">
+                            김
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- 1. 대시보드 탭 -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+            <!-- 알림 배너 -->
+            <div class="bg-gradient-to-r from-sky-400 to-indigo-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
+                <div class="relative z-10 md:max-w-xl">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-2">물건을 잃어버리셨나요?</h2>
+                    <p class="text-sky-5000 text-sm md:text-base opacity-90 mb-4">걱정 마세요! '스쿨파인더'에서 실시간으로 물건을 찾거나 습득 신고를 할 수 있습니다. 스마트 매칭 시스템이 주인을 찾아드립니다.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openRegisterModal('lost')" class="bg-white text-indigo-600 font-bold px-4 py-2.5 rounded-lg shadow hover:bg-slate-50 transition duration-150 text-sm">
+                            <i class="fa-solid fa-file-circle-question mr-1"></i> 분실 신고하기
+                        </button>
+                        <button onclick="openRegisterModal('found')" class="bg-indigo-900 text-white font-bold px-4 py-2.5 rounded-lg shadow hover:bg-indigo-950 transition duration-150 text-sm">
+                            <i class="fa-solid fa-hand-holding-hand mr-1"></i> 습득 신고하기
+                        </button>
+                    </div>
+                </div>
+                <div class="absolute right-6 bottom-0 hidden md:block opacity-20 transform translate-y-4">
+                    <i class="fa-solid fa-box-open text-[180px]"></i>
+                </div>
+            </div>
+
+            <!-- 요약 카드 (현황판) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 flex items-center space-x-4">
+                    <div class="p-3 bg-rose-50 text-rose-500 rounded-lg">
+                        <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">전체 분실물 건수</p>
+                        <h3 id="stat-lost" class="text-2xl font-bold text-slate-800">12건</h3>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 flex items-center space-x-4">
+                    <div class="p-3 bg-emerald-50 text-emerald-500 rounded-lg">
+                        <i class="fa-solid fa-box-archive text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">전체 습득물 건수</p>
+                        <h3 id="stat-found" class="text-2xl font-bold text-slate-800">8건</h3>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 flex items-center space-x-4">
+                    <div class="p-3 bg-indigo-50 text-indigo-500 rounded-lg">
+                        <i class="fa-solid fa-circle-check text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">주인 찾은 물건</p>
+                        <h3 id="stat-resolved" class="text-2xl font-bold text-slate-800">24건</h3>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 flex items-center space-x-4">
+                    <div class="p-3 bg-amber-50 text-amber-500 rounded-lg">
+                        <i class="fa-solid fa-wand-magic-sparkles text-2xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">매칭 성공률</p>
+                        <h3 id="stat-match" class="text-2xl font-bold text-slate-800">82.5%</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 대시보드 리스트 분할 영역 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- 최근 분실 신고 리스트 -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-5">
+                    <div class="flex items-center justify-between mb-4 border-b pb-3 border-slate-100">
+                        <h3 class="font-bold text-lg text-slate-800 flex items-center">
+                            <span class="w-1.5 h-6 bg-rose-500 rounded mr-2 inline-block"></span>
+                            최근 분실된 물건
+                        </h3>
+                        <button onclick="switchTab('lost-list')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+                            전체보기 <i class="fa-solid fa-chevron-right ml-0.5"></i>
+                        </button>
+                    </div>
+                    <div id="recent-lost-container" class="space-y-3 min-h-[280px]">
+                        <!-- JS로 카드 렌더링 -->
+                    </div>
+                </div>
+
+                <!-- 최근 습득 보관 리스트 -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-5">
+                    <div class="flex items-center justify-between mb-4 border-b pb-3 border-slate-100">
+                        <h3 class="font-bold text-lg text-slate-800 flex items-center">
+                            <span class="w-1.5 h-6 bg-emerald-500 rounded mr-2 inline-block"></span>
+                            최근 습득된 물건
+                        </h3>
+                        <button onclick="switchTab('found-list')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+                            전체보기 <i class="fa-solid fa-chevron-right ml-0.5"></i>
+                        </button>
+                    </div>
+                    <div id="recent-found-container" class="space-y-3 min-h-[280px]">
+                        <!-- JS로 카드 렌더링 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 보관 장소 및 매뉴얼 가이드 -->
+            <div class="bg-slate-100 rounded-xl p-5 border border-slate-200">
+                <h3 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-circle-info text-indigo-500 mr-1.5"></i> 학교 분실물 처리 절차</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm text-slate-600">
+                    <div class="bg-white p-3.5 rounded-lg shadow-sm border border-slate-200/50">
+                        <span class="font-bold text-indigo-600 mb-1 block">STEP 1. 분실/습득 등록</span>
+                        스쿨파인더에 물건의 사진과 특징, 장소를 등록합니다.
+                    </div>
+                    <div class="bg-white p-3.5 rounded-lg shadow-sm border border-slate-200/50">
+                        <span class="font-bold text-indigo-600 mb-1 block">STEP 2. 보관함에 전달</span>
+                        습득한 물건은 <strong class="text-rose-500 font-semibold">1층 생활지도부 분실물 센터 보관함</strong>에 넣어주세요.
+                    </div>
+                    <div class="bg-white p-3.5 rounded-lg shadow-sm border border-slate-200/50">
+                        <span class="font-bold text-indigo-600 mb-1 block">STEP 3. 매칭 확인 및 수령</span>
+                        매칭 알림을 받으면 보관 장소(생활지도부)로 방문하여 본인 확인 후 찾아갑니다.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 분실물 리스트 탭 -->
+        <section id="tab-lost-list" class="tab-content hidden space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800">분실물 찾아요</h2>
+                    <p class="text-xs text-slate-500 mt-1">학생들이 잃어버리고 간절히 찾고 있는 물건들입니다.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="relative flex-grow sm:flex-grow-0">
+                        <input type="text" id="lost-search" placeholder="검색어 입력..." class="w-full sm:w-60 pl-8 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+                    </div>
+                    <select id="lost-category-filter" class="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">카테고리 전체</option>
+                        <option value="전자기기">전자기기</option>
+                        <option value="학용품/도서">학용품/도서</option>
+                        <option value="의류/패션">의류/패션</option>
+                        <option value="지갑/카드">지갑/카드</option>
+                        <option value="기타">기타</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 카드 레이아웃 -->
+            <div id="lost-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- JS 카드 동적 생성 -->
+            </div>
+        </section>
+
+        <!-- 3. 습득물 리스트 탭 -->
+        <section id="tab-found-list" class="tab-content hidden space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800">습득물 보관중</h2>
+                    <p class="text-xs text-slate-500 mt-1">학교 곳곳에서 발견되어 현재 보관 및 등록된 습득물입니다.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="relative flex-grow sm:flex-grow-0">
+                        <input type="text" id="found-search" placeholder="검색어 입력..." class="w-full sm:w-60 pl-8 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+                    </div>
+                    <select id="found-category-filter" class="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">카테고리 전체</option>
+                        <option value="전자기기">전자기기</option>
+                        <option value="학용품/도서">학용품/도서</option>
+                        <option value="의류/패션">의류/패션</option>
+                        <option value="지갑/카드">지갑/카드</option>
+                        <option value="기타">기타</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 카드 레이아웃 -->
+            <div id="found-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- JS 카드 동적 생성 -->
+            </div>
+        </section>
+
+        <!-- 4. 등록하기 폼 탭 -->
+        <section id="tab-register" class="tab-content hidden max-w-2xl mx-auto bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+            <h2 class="text-xl font-bold text-slate-800 mb-4 border-b pb-3 flex items-center">
+                <i class="fa-solid fa-pen-to-square text-indigo-500 mr-2"></i> 신규 분실/습득 신고서 작성
+            </h2>
+
+            <form id="register-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                <!-- 구분 필드 -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">신고 유형 <span class="text-rose-500">*</span></label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="border-2 rounded-xl p-3 flex items-center justify-center cursor-pointer hover:bg-slate-50 transition border-rose-500 bg-rose-50/30 text-rose-700" id="label-type-lost">
+                            <input type="radio" name="item-type" value="lost" checked class="sr-only" onchange="toggleTypeStyle('lost')">
+                            <i class="fa-solid fa-file-circle-question mr-2 text-rose-500"></i>
+                            <span class="font-bold text-sm">물건을 잃어버렸어요 (분실)</span>
+                        </label>
+                        <label class="border-2 border-slate-200 rounded-xl p-3 flex items-center justify-center cursor-pointer hover:bg-slate-50 transition text-slate-600" id="label-type-found">
+                            <input type="radio" name="item-type" value="found" class="sr-only" onchange="toggleTypeStyle('found')">
+                            <i class="fa-solid fa-hand-holding-hand mr-2 text-slate-400"></i>
+                            <span class="font-bold text-sm">물건을 주웠어요 (습득)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 물건 이름 -->
+                <div>
+                    <label for="item-name" class="block text-sm font-semibold text-slate-700 mb-1">물품명 <span class="text-rose-500">*</span></label>
+                    <input type="text" id="item-name" required placeholder="예: 아이패드 에어 5세대, 검은색 장우산 등" class="w-full border rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <!-- 카테고리 -->
+                <div>
+                    <label for="item-category" class="block text-sm font-semibold text-slate-700 mb-1">카테고리 <span class="text-rose-500">*</span></label>
+                    <select id="item-category" required class="w-full border rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">카테고리를 선택해주세요</option>
+                        <option value="전자기기">전자기기 (핸드폰, 태블릿, 이어폰 등)</option>
+                        <option value="학용품/도서">학용품/도서 (필통, 교과서, 공책 등)</option>
+                        <option value="의류/패션">의류/패션 (겉옷, 체육복, 모자, 안경 등)</option>
+                        <option value="지갑/카드">지갑/카드 (학생증, 버스카드, 지갑 등)</option>
+                        <option value="기타">기타 물품</option>
+                    </select>
+                </div>
+
+                <!-- 발생 일시 -->
+                <div>
+                    <label for="item-date" class="block text-sm font-semibold text-slate-700 mb-1" id="label-date">잃어버린 날짜/시간 <span class="text-rose-500">*</span></label>
+                    <input type="datetime-local" id="item-date" required class="w-full border rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <!-- 발생 장소 -->
+                <div>
+                    <label for="item-location" class="block text-sm font-semibold text-slate-700 mb-1" id="label-location">잃어버린 예상 장소 <span class="text-rose-500">*</span></label>
+                    <input type="text" id="item-location" required placeholder="예: 2층 영어실, 학교 대강당, 운동장 벤치 등" class="w-full border rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <!-- 특징 설명 -->
+                <div>
+                    <label for="item-desc" class="block text-sm font-semibold text-slate-700 mb-1">상세 특징 <span class="text-rose-500">*</span></label>
+                    <textarea id="item-desc" required rows="3" placeholder="예: 투명 젤리 케이스를 끼고 있고, 뒷면에 라이언 스티커가 붙어 있습니다." class="w-full border rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+
+                <!-- 사진/아이콘 선택 (클립아트 간이 매칭) -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">물품 대표 이미지 지정</label>
+                    <div class="grid grid-cols-5 gap-2" id="image-selector">
+                        <button type="button" onclick="selectEmoji('📱')" class="emoji-btn border p-3 rounded-lg text-2xl hover:bg-slate-50 transition border-indigo-500 bg-indigo-50/50">📱</button>
+                        <button type="button" onclick="selectEmoji('🎧')" class="emoji-btn border p-3 rounded-lg text-2xl hover:bg-slate-50 transition">🎧</button>
+                        <button type="button" onclick="selectEmoji('🎒')" class="emoji-btn border p-3 rounded-lg text-2xl hover:bg-slate-50 transition">🎒</button>
+                        <button type="button" onclick="selectEmoji('✏️')" class="emoji-btn border p-3 rounded-lg text-2xl hover:bg-slate-50 transition">✏️</button>
+                        <button type="button" onclick="selectEmoji('🧥')" class="emoji-btn border p-3 rounded-lg text-2xl hover:bg-slate-50 transition">🧥</button>
+                        <button type="button" onclick="selectEmoji('💳')" class="emoji-btn border p-3 rounded-lg text-2xl hover:bg-slate-50 transition">💳</button>
+                        <button type="button" onclick="selectEmoji('🔑')" class="emoji-btn border p-3 rounded-lg text-2xl hover:bg-slate-50 transition">🔑</button>
+                        <button type="button" onclick="selectEmoji('🌂')" class="emoji-btn border p-3 rounded-lg text-2xl hover:bg-slate-50 transition">🌂</button>
+                        <button type="button" onclick="selectEmoji('⚽')" class="emoji-btn border p-3 rounded-lg text-2xl hover:bg-slate-50 transition">⚽</button>
+                        <button type="button" onclick="selectEmoji('🧸')" class="emoji-btn border p-3 rounded-lg text-2xl hover:bg-slate-50 transition">🧸</button>
+                    </div>
+                    <input type="hidden" id="selected-emoji" value="📱">
+                </div>
+
+                <!-- 등록자 연락 수단 / 반 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="reporter-class" class="block text-sm font-semibold text-slate-700 mb-1">학년 반 번호 <span class="text-rose-500">*</span></label>
+                        <input type="text" id="reporter-class" required placeholder="예: 2학년 3반 14번" class="w-full border rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="reporter-name" class="block text-sm font-semibold text-slate-700 mb-1">작성자 성명 <span class="text-rose-500">*</span></label>
+                        <input type="text" id="reporter-name" required placeholder="예: 김철수" class="w-full border rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-3 rounded-lg hover:bg-indigo-700 transition duration-150 text-sm shadow">
+                        <i class="fa-solid fa-paper-plane mr-1.5"></i> 등록 신청하기
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <!-- 모달: 상세 보기 및 매칭 현황 -->
+    <div id="detail-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl transform scale-95 transition-all duration-300" id="detail-modal-body">
+            <!-- 모달 상단 헤더 -->
+            <div class="p-5 border-b flex justify-between items-center bg-slate-50">
+                <div class="flex items-center space-x-2">
+                    <span id="modal-badge" class="px-2.5 py-1 text-xs font-bold rounded-md">분실</span>
+                    <span id="modal-category" class="text-xs text-slate-500 font-medium">카테고리</span>
+                </div>
+                <button onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-150">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- 모달 본문 내용 -->
+            <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+                <div class="flex items-start space-x-4">
+                    <div id="modal-emoji-container" class="w-16 h-16 bg-slate-100 rounded-xl flex items-center justify-center text-4xl shadow-inner flex-shrink-0">
+                        📱
+                    </div>
+                    <div class="flex-grow">
+                        <h3 id="modal-title" class="text-xl font-bold text-slate-800">물품 제목</h3>
+                        <p id="modal-date" class="text-xs text-slate-500 mt-1"><i class="fa-regular fa-clock mr-1"></i> 2026-06-30 14:00</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl text-sm">
+                    <div>
+                        <span class="text-xs text-slate-500 block">발생/보관 장소</span>
+                        <strong id="modal-location" class="text-slate-700">2층 영어실 앞 복도</strong>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 block">신고자 / 연락처</span>
+                        <strong id="modal-reporter" class="text-slate-700">2학년 3반 홍길동</strong>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="text-xs text-slate-500 block mb-1">상세 특징</span>
+                    <p id="modal-desc" class="text-slate-600 bg-slate-50 p-4 rounded-xl text-sm leading-relaxed whitespace-pre-wrap">상세한 설명 공간입니다.</p>
+                </div>
+
+                <!-- 💡 AI 스마트 유사도 매칭 추천 영역 -->
+                <div id="modal-matching-box" class="border border-indigo-100 bg-indigo-50/40 p-4 rounded-xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-indigo-700 flex items-center">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1.5 animate-pulse"></i> 스쿨파인더 AI 스마트 매칭
+                        </span>
+                        <span class="text-[10px] bg-indigo-100 text-indigo-700 font-bold px-1.5 py-0.5 rounded-full">신뢰도 매우 높음</span>
+                    </div>
+                    <p class="text-xs text-indigo-900 leading-normal">
+                        해당 분실물과 일치할 가능성이 높은 습득물이 검색되었습니다.
+                    </p>
+                    <!-- 매칭 아이템 간이 정보 -->
+                    <div class="flex items-center justify-between bg-white border border-indigo-100 p-2.5 rounded-lg text-xs shadow-sm">
+                        <div class="flex items-center space-x-2">
+                            <span id="match-emoji" class="text-lg">📱</span>
+                            <div>
+                                <span id="match-title" class="font-bold text-slate-700">습득물 제목</span>
+                                <span id="match-location" class="text-slate-500 block text-[10px]">1층 생활부 보관 중</span>
+                            </div>
+                        </div>
+                        <button id="match-action-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded font-bold transition">
+                            매칭 매칭요청
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 모달 하단 푸터 버튼 -->
+            <div class="p-4 border-t bg-slate-50 flex justify-end space-x-2">
+                <button onclick="closeDetailModal()" class="px-4 py-2 border rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition">닫기</button>
+                <button id="btn-complete-claim" class="px-4 py-2 bg-emerald-500 text-white rounded-lg text-sm font-bold hover:bg-emerald-600 transition flex items-center">
+                    <i class="fa-solid fa-check mr-1.5"></i> 수령 완료 처리
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 모달: 알림 목록 보기 -->
+    <div id="notification-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl transform scale-95 transition-all duration-300">
+            <div class="p-4 border-b flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-slate-800 flex items-center">
+                    <i class="fa-solid fa-bell text-indigo-500 mr-2"></i> 실시간 스마트 매칭 알림
+                </h3>
+                <button onclick="closeNotificationModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-150">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-4 space-y-3 max-h-[350px] overflow-y-auto" id="notification-list">
+                <!-- 알림 리스트 아이템 동적 주입 -->
+            </div>
+            <div class="p-3 border-t bg-slate-50 text-center">
+                <button onclick="clearAllNotifications()" class="text-xs font-bold text-rose-500 hover:text-rose-700">모든 알림 읽음 표시</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 커스텀 토스트 알림 컴포넌트 -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 bg-slate-800 text-white px-5 py-3.5 rounded-xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 flex items-center space-x-3 pointer-events-none">
+        <div class="bg-emerald-500 text-white rounded-full p-1 flex items-center justify-center" id="toast-icon">
+            <i class="fa-solid fa-check text-xs"></i>
+        </div>
+        <span id="toast-message" class="text-sm font-medium">안내 메시지가 표시됩니다.</span>
+    </div>
+
+    <!-- 푸터 -->
+    <footer class="bg-slate-800 text-slate-400 py-6 mt-12 border-t border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs space-y-2">
+            <p class="font-bold text-slate-300">© 2026 스쿨파인더. 학교 정보화 자율 동아리 개발팀제작</p>
+            <p>본 시스템은 정보통신 윤리를 준수하며, 교내의 빠른 분실물 회수를 위해 상시 자동 매칭 연산이 수행되고 있습니다.</p>
+        </div>
+    </footer>
+
+    <!-- 비즈니스 로직 및 Mock 데이터 스크립트 -->
+    <script>
+        // 초기 Mock 데이터 구성
+        let items = [
+            {
+                id: "item-1",
+                type: "lost", // lost (분실), found (습득), resolved (해결)
+                name: "아이폰 13 미니 (블랙)",
+                category: "전자기기",
+                date: "2026-06-29T10:30",
+                location: "3층 정보실 302호 컴퓨터실",
+                desc: "카메라 렌즈 부분에 살짝 금이 가 있으며, 투명 케이스 뒷면에 '네잎클로버' 스티커가 세 장 붙어있습니다.",
+                emoji: "📱",
+                reporterClass: "2학년 3반",
+                reporterName: "김민재",
+                isResolved: false
+            },
+            {
+                id: "item-2",
+                type: "found",
+                name: "검은색 캘빈클라인 카드지갑",
+                category: "지갑/카드",
+                date: "2026-06-30T09:15",
+                location: "2층 도서관 앞 정수기 근처",
+                desc: "검은색 가죽 카드지갑이며 안쪽에 버스카드(교통카드) 1장과 학생증(김민수)이 들어있습니다. 1층 생활지도부에 보관중입니다.",
+                emoji: "💳",
+                reporterClass: "1학년 5반",
+                reporterName: "이지아",
+                isResolved: false
+            },
+            {
+                id: "item-3",
+                type: "lost",
+                name: "두꺼운 회색 후드집업 (L사이즈)",
+                category: "의류/패션",
+                date: "2026-06-28T16:00",
+                location: "체육관(강당) 관람석 2층",
+                desc: "나이키 회색 후드집업입니다. 소매 안쪽에 볼펜으로 작게 '박'이라고 써있습니다.",
+                emoji: "🧥",
+                reporterClass: "3학년 2반",
+                reporterName: "박지성",
+                isResolved: false
+            },
+            {
+                id: "item-4",
+                type: "found",
+                name: "아이폰13 미니 (블랙, 투명케이스)",
+                category: "전자기기",
+                date: "2026-06-30T11:45",
+                location: "3층 교무실 복도 정수기 앞",
+                desc: "검정색 아이폰 13 미니이고 투명 케이스가 끼워져있어요. 뒷면에 클로버 스티커가 붙어있는걸 보니 2학년 학생 것 같습니다.",
+                emoji: "📱",
+                reporterClass: "3학년 1반",
+                reporterName: "최수연",
+                isResolved: false
+            },
+            {
+                id: "item-5",
+                type: "found",
+                name: "제트스트림 3색 볼펜",
+                category: "학용품/도서",
+                date: "2026-06-30T13:20",
+                location: "과학실 1 앞 복도 바닥",
+                desc: "빨강, 파랑, 검정 3색 볼펜이며 몸통에 '화이팅'이라고 쓰여진 노란 견출지가 붙어있습니다.",
+                emoji: "✏️",
+                reporterClass: "2학년 1반",
+                reporterName: "이서현",
+                isResolved: false
+            }
+        ];
+
+        // 알림 메시지 데이터베이스
+        let notifications = [
+            {
+                id: "notif-1",
+                title: "새로운 스마트 매칭 성공!",
+                message: "'아이폰 13 미니 (블랙)' 분실 글과 유사도 95%의 습득물이 등록되었습니다. 확인해보세요!",
+                time: "방금 전",
+                itemId: "item-1",
+                isRead: false
+            },
+            {
+                id: "notif-2",
+                title: "습득물 보관 위치 변경 알림",
+                message: "'검은색 카드지갑'이 1층 생활지도부 보관함으로 이동 배치되었습니다.",
+                time: "1시간 전",
+                itemId: "item-2",
+                isRead: false
+            },
+            {
+                id: "notif-3",
+                title: "분실물 시스템 등록 안내",
+                message: "스쿨파인더 학교 알림이 서비스 가입을 환영합니다.",
+                time: "1일 전",
+                itemId: null,
+                isRead: false
+            }
+        ];
+
+        // 현재 선택된 이모지 상태
+        let currentSelectedEmoji = "📱";
+
+        // 초기 로드 실행
+        window.onload = function() {
+            renderAll();
+            checkUrlParameters();
+        };
+
+        // 탭 전환 기능
+        function switchTab(tabId) {
+            // 모든 탭 컨텐츠 숨김
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            // 선택 탭 노출
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            // 내비게이션 바 스타일 업데이트
+            const navIds = ['dashboard', 'lost-list', 'found-list', 'register'];
+            navIds.forEach(id => {
+                const btn = document.getElementById(`nav-${id}`);
+                if (btn) {
+                    if (id === tabId) {
+                        btn.className = "px-4 py-2 rounded-md text-sm font-medium transition duration-150 bg-indigo-700 text-white";
+                    } else if (id === 'register') {
+                        btn.className = "px-4 py-2 rounded-md text-sm font-medium transition duration-150 hover:bg-indigo-500 text-indigo-100 bg-emerald-500 hover:bg-emerald-600 text-white ml-2";
+                    } else {
+                        btn.className = "px-4 py-2 rounded-md text-sm font-medium transition duration-150 hover:bg-indigo-500 text-indigo-100";
+                    }
+                }
+            });
+
+            // 스크롤 상단으로 이동
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 특정 탭 이동 분기
+        function openRegisterModal(type) {
+            switchTab('register');
+            const lostRadio = document.querySelector('input[name="item-type"][value="lost"]');
+            const foundRadio = document.querySelector('input[name="item-type"][value="found"]');
+            
+            if (type === 'lost') {
+                lostRadio.checked = true;
+                toggleTypeStyle('lost');
+            } else {
+                foundRadio.checked = true;
+                toggleTypeStyle('found');
+            }
+        }
+
+        // 라디오 버튼 선택 스타일 제어
+        function toggleTypeStyle(type) {
+            const lostLabel = document.getElementById('label-type-lost');
+            const foundLabel = document.getElementById('label-type-found');
+            const labelDate = document.getElementById('label-date');
+            const labelLocation = document.getElementById('label-location');
+
+            if (type === 'lost') {
+                lostLabel.className = "border-2 border-rose-500 bg-rose-50/30 text-rose-700 rounded-xl p-3 flex items-center justify-center cursor-pointer hover:bg-slate-50 transition";
+                foundLabel.className = "border-2 border-slate-200 rounded-xl p-3 flex items-center justify-center cursor-pointer hover:bg-slate-50 transition text-slate-600";
+                labelDate.innerHTML = "잃어버린 날짜/시간 <span class='text-rose-500'>*</span>";
+                labelLocation.innerHTML = "잃어버린 예상 장소 <span class='text-rose-500'>*</span>";
+            } else {
+                foundLabel.className = "border-2 border-emerald-500 bg-emerald-50/30 text-emerald-700 rounded-xl p-3 flex items-center justify-center cursor-pointer hover:bg-slate-50 transition";
+                lostLabel.className = "border-2 border-slate-200 rounded-xl p-3 flex items-center justify-center cursor-pointer hover:bg-slate-50 transition text-slate-600";
+                labelDate.innerHTML = "발견한 날짜/시간 <span class='text-rose-500'>*</span>";
+                labelLocation.innerHTML = "발견한 장소 <span class='text-rose-500'>*</span>";
+            }
+        }
+
+        // 이미지(이모지) 선택 시스템
+        function selectEmoji(emoji) {
+            currentSelectedEmoji = emoji;
+            document.getElementById('selected-emoji').value = emoji;
+            
+            // 모든 선택버튼 비활성화 스타일
+            document.querySelectorAll('.emoji-btn').forEach(btn => {
+                btn.className = "emoji-btn border p-3 rounded-lg text-2xl hover:bg-slate-50 transition";
+            });
+
+            // 선택된 버튼 활성화
+            event.currentTarget.className = "emoji-btn border p-3 rounded-lg text-2xl hover:bg-slate-50 transition border-indigo-500 bg-indigo-50/50";
+        }
+
+        // 폼 제출 프로세스 및 스마트 매칭 로직 자동 연동
+        function handleFormSubmit(event) {
+            event.preventDefault();
+
+            const type = document.querySelector('input[name="item-type"]:checked').value;
+            const name = document.getElementById('item-name').value;
+            const category = document.getElementById('item-category').value;
+            const date = document.getElementById('item-date').value;
+            const location = document.getElementById('item-location').value;
+            const desc = document.getElementById('item-desc').value;
+            const emoji = document.getElementById('selected-emoji').value;
+            const reporterClass = document.getElementById('reporter-class').value;
+            const reporterName = document.getElementById('reporter-name').value;
+
+            const newItem = {
+                id: 'item-' + Date.now(),
+                type: type,
+                name: name,
+                category: category,
+                date: date,
+                location: location,
+                desc: desc,
+                emoji: emoji,
+                reporterClass: reporterClass,
+                reporterName: reporterName,
+                isResolved: false
+            };
+
+            // 데이터 목록에 신규 아이템 추가
+            items.unshift(newItem);
+
+            // 알람 메시지 생성 및 매칭 알고리즘 시뮬레이션
+            runMatchingEngine(newItem);
+
+            // UI 새로고침 및 대시보드로 이동
+            renderAll();
+            showToast(`${type === 'lost' ? '분실' : '습득'} 신고가 정상적으로 등록되었습니다!`);
+            
+            // 폼 초기화
+            document.getElementById('register-form').reset();
+            switchTab('dashboard');
+        }
+
+        // 스마트 매칭 알고리즘 시뮬레이션 (아이템 등록 시 비교)
+        function runMatchingEngine(newItem) {
+            let potentialMatch = null;
+
+            // 새로 등록된 글과 카테고리가 일치하고, 다른 타입(잃어버린것 vs 주운것)을 가진 활성 아이템 탐색
+            items.forEach(target => {
+                if (target.id !== newItem.id && !target.isResolved && target.category === newItem.category) {
+                    // 키워드 포함여부 간이 텍스트 거리 알고리즘 매칭
+                    const nameSim = checkStringSimilarity(newItem.name, target.name);
+                    const descSim = checkStringSimilarity(newItem.desc, target.desc);
+                    
+                    if (nameSim > 0.4 || descSim > 0.3 || (newItem.emoji === target.emoji)) {
+                        potentialMatch = target;
+                    }
+                }
+            });
+
+            if (potentialMatch) {
+                // 매칭 성공 시 알림 추가
+                const newNotification = {
+                    id: 'notif-' + Date.now(),
+                    title: "🔔 스마트 매칭 긴급 알림!",
+                    message: `방금 등록된 '${newItem.name}'와(과) 매우 유사한 '${potentialMatch.name}'이(가) 있습니다! 즉시 확인해 보세요.`,
+                    time: "방금 전",
+                    itemId: newItem.id,
+                    isRead: false
+                };
+                notifications.unshift(newNotification);
+                updateNotificationBadge();
+            }
+        }
+
+        // 문자열 유사도 팩터 분석 (간이 매칭용)
+        function checkStringSimilarity(str1, str2) {
+            const words1 = str1.split(' ');
+            const words2 = str2.split(' ');
+            let intersection = 0;
+            words1.forEach(w => {
+                if (words2.includes(w)) intersection++;
+            });
+            return intersection / Math.max(words1.length, words2.length);
+        }
+
+        // 전체 렌더링 오케스트레이터
+        function renderAll() {
+            renderDashboard();
+            renderList('lost');
+            renderList('found');
+            updateStats();
+            updateNotificationBadge();
+        }
+
+        // 요약 현황판 수치 갱신
+        function updateStats() {
+            const lostCount = items.filter(i => i.type === 'lost' && !i.isResolved).length;
+            const foundCount = items.filter(i => i.type === 'found' && !i.isResolved).length;
+            const resolvedCount = items.filter(i => i.isResolved).length;
+
+            document.getElementById('stat-lost').innerText = `${lostCount}건`;
+            document.getElementById('stat-found').innerText = `${foundCount}건`;
+            document.getElementById('stat-resolved').innerText = `${resolvedCount}건`;
+            
+            // 매칭율 계산 시뮬레이션
+            const rate = resolvedCount === 0 ? "80%" : ((resolvedCount / (items.length)) * 100).toFixed(1) + "%";
+            document.getElementById('stat-match').innerText = rate;
+        }
+
+        // 대시보드 리스트 렌더링
+        function renderDashboard() {
+            const recentLostCon = document.getElementById('recent-lost-container');
+            const recentFoundCon = document.getElementById('recent-found-container');
+
+            // 분실물 (최대 4개)
+            const activeLost = items.filter(i => i.type === 'lost' && !i.isResolved).slice(0, 4);
+            if (activeLost.length === 0) {
+                recentLostCon.innerHTML = getEmptyStateHtml('분실물이 없습니다. 모두 안전하게 보관중!');
+            } else {
+                recentLostCon.innerHTML = activeLost.map(item => getDashboardItemHtml(item)).join('');
+            }
+
+            // 습득물 (최대 4개)
+            const activeFound = items.filter(i => i.type === 'found' && !i.isResolved).slice(0, 4);
+            if (activeFound.length === 0) {
+                recentFoundCon.innerHTML = getEmptyStateHtml('최근 습득된 물품이 없습니다.');
+            } else {
+                recentFoundCon.innerHTML = activeFound.map(item => getDashboardItemHtml(item)).join('');
+            }
+        }
+
+        // 통합 리스트 (분실물 / 습득물 탭용) 렌더링
+        function renderList(type) {
+            const gridId = type === 'lost' ? 'lost-grid' : 'found-grid';
+            const searchVal = document.getElementById(`${type}-search`).value.toLowerCase();
+            const categoryFilter = document.getElementById(`${type}-category-filter`).value;
+            const container = document.getElementById(gridId);
+
+            // 조건 필터링
+            let filtered = items.filter(item => item.type === type && !item.isResolved);
+
+            if (categoryFilter) {
+                filtered = filtered.filter(item => item.category === categoryFilter);
+            }
+
+            if (searchVal) {
+                filtered = filtered.filter(item => 
+                    item.name.toLowerCase().includes(searchVal) || 
+                    item.desc.toLowerCase().includes(searchVal) ||
+                    item.location.toLowerCase().includes(searchVal)
+                );
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full py-16 text-center text-slate-400">
+                        <i class="fa-solid fa-box-open text-5xl mb-3"></i>
+                        <p class="text-sm">조회된 조건에 부합하는 물건이 없습니다.</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = filtered.map(item => getFullCardHtml(item)).join('');
+            }
+        }
+
+        // 템플릿: 대시보드 요약형 카드 HTML
+        function getDashboardItemHtml(item) {
+            const dateStr = item.date.replace('T', ' ');
+            return `
+                <div onclick="openDetailModal('${item.id}')" class="flex items-center space-x-3 p-3 hover:bg-slate-50 border border-slate-100 rounded-xl cursor-pointer transition duration-150 group">
+                    <div class="w-11 h-11 bg-slate-100 rounded-lg flex items-center justify-center text-xl shadow-inner group-hover:scale-105 transition-transform duration-150">
+                        ${item.emoji}
+                    </div>
+                    <div class="flex-grow min-w-0">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-400">${item.category}</span>
+                            <span class="text-[10px] text-slate-400">${dateStr.substring(5, 16)}</span>
+                        </div>
+                        <h4 class="font-bold text-sm text-slate-700 truncate group-hover:text-indigo-600 transition-colors">${item.name}</h4>
+                        <p class="text-xs text-slate-400 truncate mt-0.5"><i class="fa-solid fa-location-dot text-[10px]"></i> ${item.location}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 템플릿: 꽉 찬 전용 카드 HTML
+        function getFullCardHtml(item) {
+            const dateStr = item.date.replace('T', ' ');
+            const badgeColor = item.type === 'lost' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700';
+            const badgeText = item.type === 'lost' ? '분실' : '보관중';
+
+            return `
+                <div onclick="openDetailModal('${item.id}')" class="bg-white rounded-xl shadow-sm hover:shadow-md border border-slate-200/60 overflow-hidden cursor-pointer transition duration-200 group">
+                    <div class="p-5 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="${badgeColor} px-2 py-0.5 rounded text-xs font-bold">${badgeText}</span>
+                            <span class="text-xs text-slate-400 font-medium">${item.category}</span>
+                        </div>
+                        
+                        <div class="flex items-start space-x-3">
+                            <div class="w-14 h-14 bg-slate-100 rounded-xl flex items-center justify-center text-3xl shadow-inner flex-shrink-0 group-hover:rotate-3 transition">
+                                ${item.emoji}
+                            </div>
+                            <div class="min-w-0 flex-grow">
+                                <h3 class="font-bold text-slate-800 text-base group-hover:text-indigo-600 transition truncate">${item.name}</h3>
+                                <p class="text-xs text-slate-400 mt-0.5"><i class="fa-regular fa-clock mr-1"></i> ${dateStr.substring(2,16)}</p>
+                            </div>
+                        </div>
+
+                        <div class="text-xs text-slate-500 bg-slate-50 p-3 rounded-lg flex flex-col space-y-1">
+                            <div class="truncate"><strong class="text-slate-600">위치:</strong> ${item.location}</div>
+                            <div class="truncate"><strong class="text-slate-600">특징:</strong> ${item.desc}</div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center pt-2 border-t text-xs text-slate-400">
+                            <span>신고자: ${item.reporterClass} ${item.reporterName}</span>
+                            <span class="text-indigo-600 font-bold group-hover:translate-x-1 transition-transform duration-150">상세보기 <i class="fa-solid fa-angle-right"></i></span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 빈 상태 HTML 렌더러
+        function getEmptyStateHtml(message) {
+            return `
+                <div class="flex flex-col items-center justify-center py-12 text-slate-400 text-center">
+                    <i class="fa-solid fa-square-minus text-4xl mb-2"></i>
+                    <p class="text-xs">${message}</p>
+                </div>
+            `;
+        }
+
+        // 검색 이벤트 실시간 연결
+        document.getElementById('lost-search').addEventListener('input', () => renderList('lost'));
+        document.getElementById('lost-category-filter').addEventListener('change', () => renderList('lost'));
+        document.getElementById('found-search').addEventListener('input', () => renderList('found'));
+        document.getElementById('found-category-filter').addEventListener('change', () => renderList('found'));
+
+        // 모달 관리 변수 및 열기 함수
+        let activeDetailItemId = null;
+
+        function openDetailModal(itemId) {
+            const item = items.find(i => i.id === itemId);
+            if (!item) return;
+
+            activeDetailItemId = itemId;
+            
+            // 뱃지 속성 부여
+            const badge = document.getElementById('modal-badge');
+            if (item.type === 'lost') {
+                badge.className = "px-2.5 py-1 text-xs font-bold rounded-md bg-rose-100 text-rose-700";
+                badge.innerText = "분실물";
+            } else {
+                badge.className = "px-2.5 py-1 text-xs font-bold rounded-md bg-emerald-100 text-emerald-700";
+                badge.innerText = "습득물(보관중)";
+            }
+
+            document.getElementById('modal-category').innerText = item.category;
+            document.getElementById('modal-emoji-container').innerText = item.emoji;
+            document.getElementById('modal-title').innerText = item.name;
+            document.getElementById('modal-date').innerHTML = `<i class="fa-regular fa-clock mr-1"></i> ${item.date.replace('T', ' ')}`;
+            document.getElementById('modal-location').innerText = item.location;
+            document.getElementById('modal-reporter').innerText = `${item.reporterClass} ${item.reporterName}`;
+            document.getElementById('modal-desc').innerText = item.desc;
+
+            // ⚡ 인텔리 매칭 박스 탐색 및 렌더링
+            const matchingBox = document.getElementById('modal-matching-box');
+            let hasMatch = false;
+
+            // 다른 속성의 동일한 카테고리인 물품 찾기
+            const partner = items.find(p => p.id !== item.id && p.category === item.category && p.type !== item.type && !p.isResolved && (p.emoji === item.emoji || checkStringSimilarity(p.name, item.name) > 0.3));
+
+            if (partner) {
+                hasMatch = true;
+                document.getElementById('match-emoji').innerText = partner.emoji;
+                document.getElementById('match-title').innerText = partner.name;
+                document.getElementById('match-location').innerText = partner.location;
+                
+                // 액션 매칭 연결
+                document.getElementById('match-action-btn').onclick = function() {
+                    resolveDoubleItems(item.id, partner.id);
+                };
+            }
+
+            if (hasMatch) {
+                matchingBox.classList.remove('hidden');
+            } else {
+                matchingBox.classList.add('hidden');
+            }
+
+            // 개별 완료 처리 연계
+            const completeBtn = document.getElementById('btn-complete-claim');
+            completeBtn.onclick = function() {
+                resolveSingleItem(item.id);
+            };
+
+            // 모달 노출 애니메이션
+            const modal = document.getElementById('detail-modal');
+            const modalBody = document.getElementById('detail-modal-body');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modalBody.classList.remove('scale-95');
+                modalBody.classList.add('scale-100');
+            }, 10);
+        }
+
+        // 상세 모달 닫기
+        function closeDetailModal() {
+            const modal = document.getElementById('detail-modal');
+            const modalBody = document.getElementById('detail-modal-body');
+            modalBody.classList.remove('scale-100');
+            modalBody.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 150);
+        }
+
+        // 아이템 매칭 해결 (두 글 모두 해결처리)
+        function resolveDoubleItems(id1, id2) {
+            const item1 = items.find(i => i.id === id1);
+            const item2 = items.find(i => i.id === id2);
+
+            if (item1) item1.isResolved = true;
+            if (item2) item2.isResolved = true;
+
+            closeDetailModal();
+            renderAll();
+            showToast("스마트 매칭 해결 완료! 보관소(생활실)에서 교차 대조 확인 절차가 생략됩니다.");
+        }
+
+        // 단일 글 수령 완료 해결 처리
+        function resolveSingleItem(id) {
+            const item = items.find(i => i.id === id);
+            if (item) {
+                item.isResolved = true;
+            }
+            closeDetailModal();
+            renderAll();
+            showToast("분실물 회수 완료 처리되었습니다.");
+        }
+
+        // 토스트 알림창 출력 함수
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = message;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // 알림창 뱃지 수치 변경 및 아이콘 점멸 처리
+        function updateNotificationBadge() {
+            const badge = document.getElementById('notification-badge');
+            const unreadCount = notifications.filter(n => !n.isRead).length;
+
+            if (unreadCount === 0) {
+                badge.classList.add('hidden');
+            } else {
+                badge.classList.remove('hidden');
+                badge.innerText = unreadCount;
+            }
+        }
+
+        // 알림 목록 보기 모달 노출
+        function showNotificationModal() {
+            const modal = document.getElementById('notification-modal');
+            const listCon = document.getElementById('notification-list');
+
+            if (notifications.length === 0) {
+                listCon.innerHTML = `
+                    <div class="text-center py-8 text-slate-400">
+                        <i class="fa-regular fa-bell-slash text-3xl mb-1 block"></i>
+                        <span class="text-xs">수신된 매칭 알림이 없습니다.</span>
+                    </div>
+                `;
+            } else {
+                listCon.innerHTML = notifications.map(n => `
+                    <div onclick="clickNotification('${n.id}', '${n.itemId}')" class="p-3 border rounded-xl hover:bg-indigo-50/50 cursor-pointer transition flex items-start space-x-3 text-xs ${n.isRead ? 'bg-white text-slate-500' : 'bg-indigo-50/20 border-indigo-100 font-medium text-slate-800'}">
+                        <div class="mt-0.5 text-indigo-600 text-sm">
+                            <i class="fa-solid fa-bell"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex justify-between">
+                                <span class="font-bold block">${n.title}</span>
+                                <span class="text-[10px] text-slate-400">${n.time}</span>
+                            </div>
+                            <p class="mt-1 leading-normal text-slate-600">${n.message}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        // 알림 닫기
+        function closeNotificationModal() {
+            document.getElementById('notification-modal').classList.add('hidden');
+        }
+
+        // 모든 알림 읽음 처리
+        function clearAllNotifications() {
+            notifications.forEach(n => n.isRead = true);
+            updateNotificationBadge();
+            closeNotificationModal();
+            showToast("모든 알림을 읽음 처리했습니다.");
+        }
+
+        // 개별 알림 클릭 프로세스
+        function clickNotification(notifId, itemId) {
+            const notif = notifications.find(n => n.id === notifId);
+            if (notif) {
+                notif.isRead = true;
+            }
+            updateNotificationBadge();
+            closeNotificationModal();
+
+            if (itemId && itemId !== "null") {
+                openDetailModal(itemId);
+            }
+        }
+
+        // 테스트용 분실물 등록 데이터 감지용 URL 파라미터 체크 
+        function checkUrlParameters() {
+            // 초기 매칭 테스트 구동 시뮬레이션용
+            setTimeout(() => {
+                showToast("스쿨파인더 인공지능 매칭 시스템이 백그라운드에서 동작 중입니다.");
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
